@@ -32,11 +32,15 @@ alembic init alembic
     # Cria o ficheiro alembic.ini
 
 # Configurar o alembic.ini com a base de dados que vai ficar associada
+sqlalchemy.url = sqlite:///tasks.db
 # Configurar env.py
+import sys, os
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__),"..")))
+
+from models import Base
+target_metadata = Base.metadata
 
 # Criar o ficheiro de configuração
 alembic revision --autogenerate -m "Create tables"
 # Migrar para a base de dados
 alembic upgrade head
-
-
