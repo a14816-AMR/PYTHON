@@ -1,16 +1,17 @@
 from sqlalchemy import create_engine, event, Column, Integer,String, Float, Boolean, Date, DateTime, ForeignKey
-from sqlalchemy.orm import sessionmaker, declarative_base
+from sqlalchemy.orm import Session, sessionmaker, declarative_base, sessionmaker
+
+
+db = create_engine("sqlite:///encomendas.db")
+Base = declarative_base()
 
 
 @event.listens_for(db,"connect")
 def enable_foreign_keys(dbapi_connection,connection_record):
-    cursor = dbapi_connection.cursor() 
+    cursor = dbapi_connection.cursor()
     cursor.execute("PRAGMA foreign_keys=ON")
     cursor.close()
 
-
-db = create_engine("sqlite:///nome_base_dados")
-Base = declarative_base()
 
 class Cliente (Base):
     __tablename__ = "clientes"
@@ -58,8 +59,14 @@ class Encomenda (Base):
         self.estado = estado 
     
     def __str__ (self):
-        return f"Encomenda do cliente no. {self.cliente} encontra-se no estado {self.estado}"
+        return f"Encomenda do cliente no. {self.Cliente} encontra-se no estado {self.estado}"
 
+    @classmethod
+    def estadoEmExecucao(cls):
+        Session = sessionmaker()
+        with Session(bind=db) as session:
+            encomendas = session.query(cls).filter(cls.estado == "Em execução")
+            return encomendas
 
 
 class LinhaEncomenda(Base):
@@ -67,9 +74,9 @@ class LinhaEncomenda(Base):
     __tablename__ = "linhaEncomenda"
     id = Column("id",Integer,primary_key=True,autoincrement=True)
     quantidade = Column("quantidade",Integer)
-    preco_unitario = Column("preco_unitario",float,nullable=False)
-    encomenda_id = Column("encomenda_id,",ForeignKey("encomendas.id"))
-    produto_id = Column("estado,",ForeignKey("produtos.id"))
+    preco_unitario = Column("preco_unitario",Float,nullable=False)
+    encomenda_id = Column("encomenda_id",ForeignKey("encomendas.id"))
+    produto_id = Column("produto_id",ForeignKey("produtos.id"))
 
 
     def __init__(self,quantidade,preco_unitario,encomenda_id,produto_id):
